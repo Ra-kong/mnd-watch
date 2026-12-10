@@ -1,0 +1,23 @@
+# PC가 꺼져 있어도 감시하는 옵션 (GitHub Actions, 무료)
+# - 15분마다 1회, 7개월을 5~8초 간격으로 순서대로 조회 → 시간당 약 28회 요청
+# - Settings > Secrets and variables > Actions 에 NTFY_TOPIC (또는 TELEGRAM_TOKEN/TELEGRAM_CHAT_ID) 등록
+name: mnd-watch
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check weekend 14:30 slots (2027.6~12)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python mnd_watch.py --once --months "2027-6~2027-12" --time 14:30 --weekdays 토일
